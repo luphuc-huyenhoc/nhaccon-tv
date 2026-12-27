@@ -1,0 +1,17 @@
+{
+  "name": "Nhắc Con TV — Bố Mẹ Quản Lý",
+  "short_name": "Nhắc Con TV",
+  "description": "Kiểm soát thời gian xem YouTube/SmartTube và khóa Tivi Xiaomi A55 mọi lúc mọi nơi qua 4G/5G và Wi-Fi",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1019",
+  "theme_color": "#c2410c",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

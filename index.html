@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#c2410c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Nhắc Con TV">
+  <title>Nhắc Con TV — Bảng điều khiển bố mẹ</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <script>
+    try {
+      const saved = localStorage.getItem("color-scheme");
+      if (saved === "dark" || saved === "light") {
+        document.documentElement.dataset.theme = saved;
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./app.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Chuyển tới nội dung chính</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <svg class="brand-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+          <path d="M12 7v5l3 2"/>
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">Nhắc Con TV</span>
+          <span class="brand-sub" id="hdrTvName">Xiaomi A55</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="status-pill" id="hdrConnBadge" hidden>Đã kết nối</span>
+        <button type="button" class="btn-icon" id="btnThemeToggle" aria-label="Chuyển giao diện Sáng / Tối" title="Sáng / Tối">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <!-- Auth Gate (Shown when unpaired / logged out) -->
+    <section id="authSection" class="auth-wrap" hidden>
+      <div class="card auth-card">
+        <p class="eyebrow" id="authModeEyebrow">Kết nối quản lý từ xa (4G/5G &amp; Wi-Fi)</p>
+        <h1 class="auth-title">Đăng nhập quyền bố mẹ</h1>
+        <p class="muted" id="authTvSubtitle">Nhập Mã Tivi hiển thị trên màn hình Nhắc Con TV và mã PIN của bố mẹ.</p>
+
+        <div id="authAlert" class="inline-alert inline-alert-danger" role="alert" hidden></div>
+
+        <form id="authForm" novalidate>
+          <div class="field" id="tvIdGroup" hidden>
+            <label for="authTvId">Mã Tivi (hiển thị trên màn hình Nhắc Con TV)</label>
+            <input type="text" id="authTvId" name="tvId" maxlength="24" placeholder="Ví dụ: TV-8K4MP" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="next" class="num">
+            <span class="hint">Chỉ cần nhập 1 lần, máy sẽ tự nhớ cho những lần sau.</span>
+          </div>
+
+          <div class="field">
+            <label for="authDeviceName">Tên điện thoại này</label>
+            <input type="text" id="authDeviceName" name="deviceName" maxlength="32" value="Bố" required autocomplete="nickname" enterkeyhint="next">
+          </div>
+
+          <div class="field" id="pairCodeGroup" hidden>
+            <label for="authPairCode">Mã ghép nối từ QR / Tivi</label>
+            <input type="text" id="authPairCode" name="pairCode" inputmode="text" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done">
+            <span class="hint">Đã tự điền từ mã QR trên Tivi.</span>
+          </div>
+
+          <div class="field" id="pinLoginGroup">
+            <label for="authPin">Mã PIN bố mẹ (4–6 chữ số)</label>
+            <input type="password" id="authPin" name="pin" inputmode="numeric" pattern="\d{4,6}" maxlength="6" autocomplete="current-password" enterkeyhint="done">
+            <span class="hint" id="authPinHint">Mã PIN mặc định ban đầu là 1234 (nếu chưa đổi trên Tivi).</span>
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary" id="btnAuthSubmit">Kết nối tới Tivi</button>
+            <button type="button" class="btn btn-secondary" id="btnSwitchAuthMode">Dùng mã ghép nối 6 số</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Main Dashboard (Shown when authenticated) -->
+    <section id="appSection" hidden>
+      <div id="globalAlert" class="inline-alert inline-alert-danger" role="alert" hidden></div>
+      <div id="globalStatus" class="inline-alert inline-alert-success" role="status" aria-live="polite" hidden></div>
+      <div id="permWarning" class="inline-alert inline-alert-warn" role="alert" hidden></div>
+
+      <!-- Primary Tab Navigation -->
+      <nav class="tabs" role="tablist" aria-label="Các mục quản lý Tivi">
+        <button type="button" role="tab" class="tab-btn" id="tab-overview" data-tab="overview" aria-selected="true" aria-controls="panel-overview">Tổng quan</button>
+        <button type="button" role="tab" class="tab-btn" id="tab-limits" data-tab="limits" aria-selected="false" aria-controls="panel-limits">Giờ xem &amp; Giờ ngủ</button>
+        <button type="button" role="tab" class="tab-btn" id="tab-apps" data-tab="apps" aria-selected="false" aria-controls="panel-apps">SmartTube &amp; Ứng dụng</button>
+        <button type="button" role="tab" class="tab-btn" id="tab-history" data-tab="history" aria-selected="false" aria-controls="panel-history">Lịch sử 7 ngày</button>
+        <button type="button" role="tab" class="tab-btn" id="tab-security" data-tab="security" aria-selected="false" aria-controls="panel-security">Bảo mật</button>
+      </nav>
+
+      <!-- TAB 1: OVERVIEW -->
+      <section id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" class="panel-stack">
+        <!-- Live Status Banner with 4px status stripe -->
+        <div class="card status-board stripe-info" id="liveStatusCard">
+          <div class="status-board-head">
+            <div>
+              <p class="eyebrow">Trạng thái trực tiếp trên Tivi</p>
+              <h1 class="status-headline" id="liveAppHeadline">Đang tải...</h1>
+              <p class="muted" id="liveSubline">Đang đồng bộ với Xiaomi A55...</p>
+            </div>
+            <span class="state-badge" id="liveStateBadge">Hoạt động</span>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-tile">
+              <div class="metric-label">Tổng thời gian hôm nay</div>
+              <div class="metric-value num" id="metricTotalVal">0 phút / 120 phút</div>
+              <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="barTotal"></div></div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-label">Riêng YouTube / SmartTube</div>
+              <div class="metric-value num" id="metricYtVal">0 phút / 90 phút</div>
+              <div class="progress-track" aria-hidden="true"><div class="progress-fill progress-fill-accent" id="barYt"></div></div>
+            </div>
+          </div>
+
+          <div class="quick-actions">
+            <button type="button" class="btn btn-danger" id="btnToggleLock">Khóa Tivi ngay</button>
+            <button type="button" class="btn btn-primary" id="btnBonus15">+15 phút</button>
+            <button type="button" class="btn btn-secondary" id="btnBonus30">+30 phút</button>
+            <button type="button" class="btn btn-secondary" id="btnUnlockToday">Mở khóa hôm nay</button>
+          </div>
+        </div>
+
+        <!-- Instant Message to TV -->
+        <div class="card">
+          <h2 class="card-title">Gửi lời nhắc trực tiếp lên màn hình Tivi</h2>
+          <p class="muted">Hiện ngay trên SmartTube/YouTube (kèm giọng đọc tiếng Việt nếu bật) mà không làm tắt video.</p>
+          <form id="remindForm" class="inline-form" novalidate>
+            <div class="field field-grow">
+              <label for="remindText">Nội dung lời nhắn cho con</label>
+              <input type="text" id="remindText" name="message" maxlength="160" placeholder="Ví dụ: Ra ăn cơm đi con ơi! Xem nốt 5 phút rồi tắt nhé." required>
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary" id="btnSendRemind">Gửi lên Tivi</button>
+              <button type="button" class="btn btn-secondary" id="btnTestLockFromPhone">Thử màn khóa đỏ</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 2: LIMITS & SCHEDULE -->
+      <section id="panel-limits" role="tabpanel" aria-labelledby="tab-limits" class="panel-stack" hidden>
+        <form id="settingsForm" class="card" novalidate>
+          <h2 class="card-title">Hạn mức thời gian &amp; Lịch tự động khóa</h2>
+
+          <fieldset class="form-section">
+            <legend>Hạn mức xem mỗi ngày</legend>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="cfgDailyLimit">Tổng thời gian tối đa / ngày (phút)</label>
+                <input type="number" id="cfgDailyLimit" name="dailyLimitMinutes" min="5" max="720" step="5" required class="num">
+              </div>
+              <div class="field">
+                <label for="cfgReminderInterval">Chu kỳ nhắc định kỳ (phút, 0 = tắt)</label>
+                <input type="number" id="cfgReminderInterval" name="reminderIntervalMinutes" min="0" max="180" step="5" required class="num">
+              </div>
+            </div>
+
+            <div class="check-row">
+              <input type="checkbox" id="cfgYtSeparate" name="youtubeSeparateLimit">
+              <label for="cfgYtSeparate">Đặt hạn mức riêng cho YouTube / SmartTube / CleanTube</label>
+            </div>
+
+            <div class="form-row-2" id="ytLimitRow">
+              <div class="field">
+                <label for="cfgYtLimit">Giới hạn YouTube / SmartTube / ngày (phút)</label>
+                <input type="number" id="cfgYtLimit" name="youtubeLimitMinutes" min="5" max="720" step="5" required class="num">
+              </div>
+              <div class="field">
+                <label for="cfgTvName">Tên hiển thị của Tivi</label>
+                <input type="text" id="cfgTvName" name="tvName" maxlength="60" required>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="form-section">
+            <legend>Khóa tự động giờ đi ngủ &amp; giờ nghỉ / học bài</legend>
+            <div class="check-row">
+              <input type="checkbox" id="cfgBedtimeEnabled" name="bedtimeEnabled">
+              <label for="cfgBedtimeEnabled">Bật khóa tự động ban đêm (giờ đi ngủ)</label>
+            </div>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="cfgBedStart">Bắt đầu giờ ngủ</label>
+                <input type="time" id="cfgBedStart" name="bedtimeStart" class="num" required>
+              </div>
+              <div class="field">
+                <label for="cfgBedEnd">Kết thúc sáng hôm sau</label>
+                <input type="time" id="cfgBedEnd" name="bedtimeEnd" class="num" required>
+              </div>
+            </div>
+
+            <div class="check-row">
+              <input type="checkbox" id="cfgQuietEnabled" name="quietEnabled">
+              <label for="cfgQuietEnabled">Bật khung giờ tạm nghỉ bổ sung (ngủ trưa hoặc học bài tối)</label>
+            </div>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="cfgQuietStart">Bắt đầu giờ nghỉ</label>
+                <input type="time" id="cfgQuietStart" name="quietStart" class="num" required>
+              </div>
+              <div class="field">
+                <label for="cfgQuietEnd">Kết thúc giờ nghỉ</label>
+                <input type="time" id="cfgQuietEnd" name="quietEnd" class="num" required>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="form-section">
+            <legend>Nghỉ mắt theo phiên &amp; Hành vi khi hết giờ</legend>
+            <div class="check-row">
+              <input type="checkbox" id="cfgBreakEnabled" name="breakRuleEnabled">
+              <label for="cfgBreakEnabled">Bắt buộc nghỉ mắt khi xem liên tục quá lâu</label>
+            </div>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="cfgContinuousLimit">Xem liên tục tối đa (phút)</label>
+                <input type="number" id="cfgContinuousLimit" name="continuousLimitMinutes" min="5" max="180" step="5" class="num">
+              </div>
+              <div class="field">
+                <label for="cfgBreakDuration">Thời gian bắt buộc nghỉ (phút)</label>
+                <input type="number" id="cfgBreakDuration" name="breakDurationMinutes" min="1" max="60" step="1" class="num">
+              </div>
+            </div>
+
+            <div class="check-row">
+              <input type="checkbox" id="cfgStrictLock" name="strictLockMode">
+              <label for="cfgStrictLock">Khóa cứng bằng mã PIN bố mẹ (tắt âm thanh SmartTube/YouTube và không cho bấm Back)</label>
+            </div>
+            <div class="check-row">
+              <input type="checkbox" id="cfgVoiceRemind" name="voiceReminderEnabled">
+              <label for="cfgVoiceRemind">Đọc lời nhắc bằng giọng tiếng Việt trên Tivi (nếu Tivi có TTS)</label>
+            </div>
+
+            <div class="field">
+              <label for="cfgCustomMsg">Lời nhắn hiển thị trên màn hình khóa đỏ</label>
+              <textarea id="cfgCustomMsg" name="customLockMessage" rows="2" maxlength="240"></textarea>
+            </div>
+          </fieldset>
+
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary" id="btnSaveSettings">Lưu cài đặt lên Tivi</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- TAB 3: SMARTTUBE & MONITORED APPS -->
+      <section id="panel-apps" role="tabpanel" aria-labelledby="tab-apps" class="panel-stack" hidden>
+        <form id="appsForm" class="card" novalidate>
+          <h2 class="card-title">Kiểm soát SmartTube / YouTube &amp; Ứng dụng trên Xiaomi A55</h2>
+          <p class="muted">Chọn phạm vi theo dõi. Các ứng dụng họ YouTube / SmartTube / CleanTube được tự động nhận diện và xếp lên đầu.</p>
+
+          <fieldset class="form-section">
+            <legend>Phạm vi đếm giờ và khóa</legend>
+            <div class="radio-group">
+              <div class="check-row">
+                <input type="radio" id="modeSelected" name="monitorMode" value="SELECTED_APPS">
+                <label for="modeSelected">Chỉ đếm giờ &amp; khóa SmartTube / YouTube và các ứng dụng được tích chọn bên dưới</label>
+              </div>
+              <div class="check-row">
+                <input type="radio" id="modeAllTv" name="monitorMode" value="ALL_TV">
+                <label for="modeAllTv">Kiểm soát toàn bộ ứng dụng trên Tivi (trừ màn hình chính CleanTV/Google TV)</label>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="apps-list" id="appsListContainer" aria-live="polite">
+            <p class="muted">Đang tải danh sách ứng dụng cài trên Xiaomi A55...</p>
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary" id="btnSaveApps">Lưu danh sách ứng dụng</button>
+            <button type="button" class="btn btn-secondary" id="btnReloadApps">Quét lại ứng dụng trên TV</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- TAB 4: 7-DAY HISTORY -->
+      <section id="panel-history" role="tabpanel" aria-labelledby="tab-history" class="panel-stack" hidden>
+        <div class="card">
+          <h2 class="card-title">Lịch sử xem 7 ngày gần nhất</h2>
+          <p class="muted">So sánh tổng thời gian xem Tivi và riêng YouTube / SmartTube mỗi ngày.</p>
+          <div id="historyChart" class="history-bars" role="img" aria-label="Biểu đồ thời gian xem 7 ngày gần nhất"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Chi tiết theo từng ứng dụng hôm nay</h2>
+          <div id="todayAppList" class="app-breakdown">
+            <p class="muted">Chưa có dữ liệu xem hôm nay.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: SECURITY & DEVICES -->
+      <section id="panel-security" role="tabpanel" aria-labelledby="tab-security" class="panel-stack" hidden>
+        <div class="card">
+          <h2 class="card-title">Điện thoại bố mẹ đang kết nối</h2>
+          <div id="devicesList" class="device-list"></div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-danger" id="btnRevokeAllDialog">Gỡ toàn bộ điện thoại</button>
+            <button type="button" class="btn btn-secondary" id="btnResetTodayDialog">Đặt lại giờ hôm nay về 0</button>
+          </div>
+        </div>
+
+        <form id="pinForm" class="card" novalidate>
+          <h2 class="card-title">Đổi mã PIN bố mẹ</h2>
+          <div class="form-row-2">
+            <div class="field">
+              <label for="pinCurrent">Mã PIN hiện tại</label>
+              <input type="password" id="pinCurrent" name="currentPin" inputmode="numeric" pattern="\d{4,6}" maxlength="6" autocomplete="current-password" required>
+            </div>
+            <div class="field">
+              <label for="pinNew">Mã PIN mới (4–6 chữ số)</label>
+              <input type="password" id="pinNew" name="newPin" inputmode="numeric" pattern="\d{4,6}" maxlength="6" autocomplete="new-password" required>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary" id="btnSavePin">Cập nhật mã PIN</button>
+          </div>
+        </form>
+      </section>
+    </section>
+  </main>
+
+  <!-- Native Confirmation Dialog (Modern Web Guidance) -->
+  <dialog id="confirmDialog" aria-labelledby="confirmTitle">
+    <h1 id="confirmTitle" class="dialog-title">Xác nhận thao tác</h1>
+    <p id="confirmBody" class="muted"></p>
+    <form method="dialog" class="dialog-actions">
+      <button type="submit" value="cancel" class="btn btn-secondary" autofocus>Hủy bỏ</button>
+      <button type="submit" value="confirm" class="btn btn-danger" id="confirmOkBtn">Xác nhận</button>
+    </form>
+  </dialog>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
